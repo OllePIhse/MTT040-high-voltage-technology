@@ -2,14 +2,16 @@
 
 Course work from **MTT040 High Voltage Technology** (7.5 credits), Chalmers University of Technology, study period 1, autumn 2026. Olle Pettersson Ihse, MSc student in Electrical Engineering.
 
-The course covers electric field calculation and grading, breakdown mechanisms in gases, liquids and solids, conduction and polarization in dielectrics, AC and DC insulation systems, and insulation diagnostics. This repository collects the two main pieces of modelling work I did as part of the course:
+The course covers electric field calculation and grading, breakdown mechanisms in gases, liquids and solids, conduction and polarization in dielectrics, AC and DC insulation systems, and insulation diagnostics. This repository collects my modelling work and lab work from the course:
 
 | Work | What it shows | Tools |
 |---|---|---|
 | [HVDC cable simulation](#1-hvdc-cable--transient-electro-thermal-simulation) | Coupled electro-thermal FEM model of a 150 kV XLPE cable: temperature, space charge and **field inversion** over 50 h | COMSOL Multiphysics (Heat Transfer, Electric Currents, Electromagnetic Heating) |
 | [Dielectric response workshop](#2-dielectric-response--measurements-and-modelling) | Equivalent-circuit identification from measured complex capacitance, and FEM modelling of **Maxwell–Wagner polarization** in oil/pressboard insulation | COMSOL Multiphysics (frequency-domain Electric Currents), data analysis |
+| [Lab 1 – breakdown in air](#lab-1--electrical-discharges-and-breakdown-in-air) | Breakdown and corona inception of sphere, rod and needle gaps up to about 95 kV: **uniform vs non-uniform fields and the polarity effect**, compared with calculation and simulation | High-voltage test lab, COMSOL electrostatics, MATLAB |
+| [Lab 2 – PD and tan δ](#lab-2--partial-discharge-and-tan-δ-diagnostics) | **Partial discharge and dielectric loss measurements** on XLPE cable samples with built-in defects (healthy, surface discharge, cavity) | PD measuring system, tan δ bridge |
 
-**Skills demonstrated:** finite element modelling of high-voltage insulation · nonlinear, temperature- and field-dependent material models · transient multiphysics studies and mesh convergence · dielectric spectroscopy (ε′, ε″, tan δ) · equivalent-circuit parameter extraction · technical report writing in a team.
+**Skills demonstrated:** finite element modelling of high-voltage insulation · nonlinear, temperature- and field-dependent material models · transient multiphysics studies and mesh convergence · dielectric spectroscopy (ε′, ε″, tan δ) · equivalent-circuit parameter extraction · high-voltage laboratory testing (breakdown, partial discharge, tan δ) and lab safety · insulation diagnostics · technical report writing in a team.
 
 ---
 
@@ -106,6 +108,56 @@ COMSOL 2D model of a capacitor: a pressboard matrix with four circular oil inclu
 
 ---
 
+## 3. Laboratory work – Chalmers High Voltage Laboratory
+
+Both labs were done hands-on in the Chalmers high-voltage laboratory, after the course's mandatory safety training and quiz.
+
+### Lab 1 – Electrical discharges and breakdown in air
+*Lab report (8 students).* Full report: [`reports/Lab1_electric_breakdown_in_air.pdf`](reports/Lab1_electric_breakdown_in_air.pdf)
+
+We measured breakdown voltage, three shots per point, for gaps of 1–6 cm with three electrode geometries and both polarities. We also recorded corona inception for the non-uniform gaps. The results were compared with an analytical breakdown criterion for the sphere gap, corrected for air density (δ = 0.975 at 746 mmHg and 21.8 °C), and with COMSOL electrostatic simulations of inception voltage.
+
+| Gap | Field | Key result |
+|---|---|---|
+| Sphere–sphere (r = 10 cm) | Uniform | Measured breakdown 28.3 / 58.0 / 83.0 kV at 1 / 2 / 3 cm, within about 6 % of the calculated 30.2 / 58.2 / 84.9 kV. Inception and breakdown coincide. |
+| Rod–sphere | Moderately non-uniform | Polarity effect starts to show: at 6 cm, 45.7 kV (+) vs 85.7 kV (−) |
+| Needle–sphere | Strongly non-uniform | Corona starts at only 8–18 kV, well before breakdown. Strong polarity effect: at 6 cm, 39.0 kV (+) vs 93.7 kV (−). Simulated inception matches measurements well. |
+
+**Physics:** with a positive needle, the positive space charge left by electron avalanches pushes the high-field region out into the gap, which helps streamers propagate and lowers the breakdown voltage. With a negative needle, electrons attach to O₂ and form a negative space charge that shields the gap, so the breakdown voltage is higher. The electrostatic model cannot capture this space-charge effect, so it gives the same inception voltage for both polarities. This is the main reason it deviates from the measurements for the rod gap.
+
+<p align="center">
+  <img src="figures/lab1-breakdown/sphere-sphere.png" width="300" alt="Sphere-sphere gap: voltage vs distance">
+  <img src="figures/lab1-breakdown/rod-sphere.png" width="300" alt="Rod-sphere gap: voltage vs distance">
+  <img src="figures/lab1-breakdown/needle-sphere.png" width="300" alt="Needle-sphere gap: voltage vs distance">
+</p>
+
+### Lab 2 – Partial discharge and tan δ diagnostics
+*Lab report, lab group C (7 students), 30 September 2026.* Full report: [`reports/Lab2_partial_discharge_and_tan_delta.pdf`](reports/Lab2_partial_discharge_and_tan_delta.pdf)
+
+We tested three XLPE cable samples with partial discharge (PD) and dielectric loss (tan δ) measurements, and used the results to identify the type of defect in each:
+
+| Sample | PD result | tan δ result | Diagnosis |
+|---|---|---|---|
+| 1 | No PD up to 20 kV | Low and almost flat | Healthy insulation with proper terminations |
+| 2 | Inception at about 9.2 kV, rising to about 3.3 nC at 12 kV | Rises steeply with voltage, highest of the three | Surface discharge at an unshielded screen termination |
+| 3 | Inception at about 11 kV, steady at about 1.6–2.3 nC | Rises with voltage, but less than sample 2 | Internal cavity defect, where the discharge is confined to the void |
+
+The report also derives the theory behind the measurements:
+- **Apparent charge from the a-b-c model:** why the measured charge is not the real charge in the cavity, and why the coupling capacitor should be much larger than the test object.
+- **Series and parallel equivalent circuits for tan δ.**
+- **tan δ split into conduction and polarization losses**, tan δ = κ/(ωε₀ε′) + ε″/ε′. *I did this derivation, together with Oscar Nyström.*
+
+<p align="center">
+  <img src="figures/lab2-pd-tan-delta/pd_level_vs_voltage.png" width="420" alt="PD level vs voltage">
+  <img src="figures/lab2-pd-tan-delta/tan_delta_vs_voltage.png" width="380" alt="tan delta vs voltage">
+</p>
+<p align="center">
+  <img src="figures/lab2-pd-tan-delta/tan_delta_derivation_Q5.png" width="420" alt="Derivation of tan delta from complex permittivity (my part)">
+</p>
+<p align="center"><em>My part of the report: phasor diagram and tan δ from complex permittivity</em></p>
+
+---
+
 ## Course content in brief
 - Electric fields in practical insulation, capacitive/resistive field grading, FEM field calculation
 - Breakdown in gases (streamers, corona, arcs), liquids and solids (treeing, partial discharges)
@@ -118,9 +170,9 @@ Literature: A. Küchler, *High Voltage Engineering: Fundamentals, Technology, Ap
 
 ## Credits
 Both reports are group work.
-- **HVDC cable project:** Anton Gunnarsson, Adam Lindholm, Olle Pettersson Ihse, Anton Rosvall, Albert Schuitema
+- **HVDC cable project:** Anton Gunnarsson, Olle Pettersson Ihse, Anton Rosvall, Albert Schuitema
 - **Dielectric response workshop:** Viggo Karlsson, Eric Schroderus, Oscar Nyström, Olle Pettersson Ihse, Jakob Lindberg, Olivia Sandberg, Joel Johansson, Anton Gunnarsson
-
-<!-- TODO (Olle): add a "My contribution" line under each project, e.g. "I built the COMSOL model and wrote section 3". -->
+- **Lab 1:** Joel Johansson, Jakob Lindberg, Viggo Karlsson, Olivia Sandberg, Olle Pettersson Ihse, Oscar Nyström, Anton Gunnarsson, Eric Schroderus
+- **Lab 2:** Meera Anilkumar, Joel Johansson, Jakob Lindberg, Saru Nepal, Oscar Nyström, Olle Pettersson Ihse, Olivia Sandberg. My part was Q5, complex permittivity and dielectric losses, written with Oscar Nyström.
 
 Course examiner: Yuriy Serdyuk, Department of Electrical Engineering, Chalmers.
